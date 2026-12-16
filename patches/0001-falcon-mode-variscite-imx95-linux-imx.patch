@@ -1,0 +1,40 @@
+diff --git a/arch/arm64/boot/dts/freescale/imx95-var-dart-sonata-m7-falcon-emmc.dts b/arch/arm64/boot/dts/freescale/imx95-var-dart-sonata-m7-falcon-emmc.dts
+new file mode 100755
+index 000000000..99b7358ec
+--- /dev/null
++++ b/arch/arm64/boot/dts/freescale/imx95-var-dart-sonata-m7-falcon-emmc.dts
+@@ -0,0 +1,14 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/*
++ * Copyright 2025 Variscite Ltd.
++ */
++
++#include "imx95-var-dart-sonata-m7.dts"
++
++/ {
++	model = "Variscite DART-MX95 M7 on Sonata-Board";
++
++	chosen {
++		bootargs = "console=ttyLP0,115200 earlycon root=/dev/mmcblk0p1 fec.macaddr=0x50,0x2d,0xf4,0x2b,0x2d,0x0f rootwait rw quiet TERM=dumb";
++	};
++};
+diff --git a/arch/arm64/boot/dts/freescale/imx95-var-dart-sonata-m7-falcon-sdcard.dts b/arch/arm64/boot/dts/freescale/imx95-var-dart-sonata-m7-falcon-sdcard.dts
+new file mode 100755
+index 000000000..9daeea7aa
+--- /dev/null
++++ b/arch/arm64/boot/dts/freescale/imx95-var-dart-sonata-m7-falcon-sdcard.dts
+@@ -0,0 +1,14 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/*
++ * Copyright 2025 Variscite Ltd.
++ */
++
++#include "imx95-var-dart-sonata-m7.dts"
++
++/ {
++	model = "Variscite DART-MX95 M7 on Sonata-Board";
++
++	chosen {
++		bootargs = "console=ttyLP0,115200 earlycon root=/dev/mmcblk1p1 fec.macaddr=0x50,0x2d,0xf4,0x2b,0x2d,0x0f rootwait rw quiet TERM=dumb";
++	};
++};
