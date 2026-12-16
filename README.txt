@@ -49,7 +49,7 @@ ${falcon_dir}/scripts/7-unmount_sd_card.sh
 
 # Apply falcon patches, compile bootloader and write to SD card
 ${falcon_dir}/scripts/6-apply_falcon_patches.sh
-${falcon_dir}/scripts/5-compile_and_write_to_sd_card.sh kernel falcon ${sd_card}
+${falcon_dir}/scripts/5-compile_and_write_to_sd_card.sh kernel falcon ${sd_card} /media/$USER/root
 
 ${falcon_dir}/scripts/7-unmount_sd_card.sh
 # remove SD card and run i.MX devboard

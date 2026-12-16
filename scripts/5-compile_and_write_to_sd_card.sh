@@ -1,9 +1,13 @@
 #!/bin/bash
 
 # sd_card=/dev/sdc
-sd_card=/dev/mmcblk0
+kernel_yocto=$1
+normal_falcon=$2
+sd_card=$3
+sd_card_root=$4
 
-sd_card_root=/media/$USER
+# remove last slash
+sd_card_root="${sd_card_root%%/}"
 
 default="\e[0m"
 red="\e[31m"
@@ -146,14 +150,14 @@ if [ ! -b "$sd_card" ]; then
 	exit 1
 fi
 
-if [ -e "${sd_card_root}/root1" ]; then
-	echo -e "${red}ERROR: ${sd_card_root}/root1 already exists! Aborting.${default}"
+if [ -e "${sd_card_root}1" ]; then
+	echo -e "${red}ERROR: ${sd_card_root}1 already exists! Aborting.${default}"
 	exit 1
 fi
 
 # copy to SD card
-sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/u-boot-atf-container.img ${sd_card_root}/root
-sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/kernel-atf-dtb-container.img ${sd_card_root}/root
+sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/u-boot-atf-container.img ${sd_card_root}
+sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/kernel-atf-dtb-container.img ${sd_card_root}
 
 sync
 umount ${sd_card}p1
