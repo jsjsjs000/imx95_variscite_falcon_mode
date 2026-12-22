@@ -40,13 +40,6 @@ kernel_path=~/imx95-var-dart-linux/
 ${falcon_dir}/scripts/3-download_linux_kernel.sh ${kernel_path}
 ${falcon_dir}/scripts/4-apply_linux_kernel_patch.sh ${kernel_path}
 
-# Compile normal U-boot with SPL command and write to SD card
-# Set variables: toolchain_source, toolchain_sysroot in script '/scripts/4-compile_and_write_to_sd_card.sh'
-${falcon_dir}/scripts/5-compile_and_write_to_sd_card.sh kernel normal ${sd_card}
-
-${falcon_dir}/scripts/7-unmount_sd_card.sh
-# remove SD card and run i.MX devboard
-
 # Apply falcon patches, compile bootloader and write to SD card
 ${falcon_dir}/scripts/6-apply_falcon_patches.sh
 ${falcon_dir}/scripts/5-compile_and_write_to_sd_card.sh kernel falcon ${sd_card} /media/$USER/root

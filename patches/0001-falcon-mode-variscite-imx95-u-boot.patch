@@ -60,7 +60,7 @@ index 20f8cfd4..d303a3fa 100644
  ifeq ($(SOC),$(filter $(SOC),mx5 mx6))
  obj-y	+= cpu.o speed.o
 diff --git a/arch/arm/mach-imx/imx9/scmi/soc.c b/arch/arm/mach-imx/imx9/scmi/soc.c
-index 3e40df19..8be2ba63 100644
+index 506fae77..eb71b461 100644
 --- a/arch/arm/mach-imx/imx9/scmi/soc.c
 +++ b/arch/arm/mach-imx/imx9/scmi/soc.c
 @@ -1955,7 +1955,11 @@ int ft_system_setup(void *blob, struct bd_info *bd)
@@ -89,10 +89,10 @@ index d67247b1..6cc7cc89 100644
  		else if (IS_ENABLED(CONFIG_SUPPORT_EMMC_BOOT))
  			return MMCSD_MODE_EMMCBOOT;
 diff --git a/board/variscite/imx95_var_dart/imx95_var_dart.c b/board/variscite/imx95_var_dart/imx95_var_dart.c
-index 1256c5f7..ec07f80f 100644
+index f3b8de5d..e1997f8a 100644
 --- a/board/variscite/imx95_var_dart/imx95_var_dart.c
 +++ b/board/variscite/imx95_var_dart/imx95_var_dart.c
-@@ -120,6 +120,121 @@ static void netc_phy_rst(const char *gpio_name, const char *label)
+@@ -121,6 +121,121 @@ static void netc_phy_rst(const char *gpio_name, const char *label)
  
  }
  
@@ -214,7 +214,7 @@ index 1256c5f7..ec07f80f 100644
  void netc_init(void)
  {
  	int ret;
-@@ -137,10 +252,27 @@ void netc_init(void)
+@@ -138,10 +253,27 @@ void netc_init(void)
  	set_clk_netc(ENET_125MHZ);
  
  	netc_phy_rst("GPIO5_16", "ENET1_RST_B");
@@ -245,7 +245,7 @@ index 1256c5f7..ec07f80f 100644
  
  #if CONFIG_IS_ENABLED(NET)
 diff --git a/board/variscite/imx95_var_dart/spl.c b/board/variscite/imx95_var_dart/spl.c
-index d24b400a..f55de957 100644
+index 0048a259..7570fae4 100644
 --- a/board/variscite/imx95_var_dart/spl.c
 +++ b/board/variscite/imx95_var_dart/spl.c
 @@ -17,6 +17,7 @@
@@ -254,9 +254,9 @@ index d24b400a..f55de957 100644
  #include <linux/delay.h>
 +#include <serial.h>
  
- DECLARE_GLOBAL_DATA_PTR;
+ #include "../common/imx9_eeprom.h"
  
-@@ -44,7 +45,8 @@ void spl_board_init(void)
+@@ -47,7 +48,8 @@ void spl_board_init(void)
  	int ret;
  	u32 bd;
  
@@ -266,7 +266,7 @@ index d24b400a..f55de957 100644
  
  	ret = ele_start_rng();
  	if (ret)
-@@ -108,3 +110,32 @@ int board_get_emmc_id(void) {
+@@ -116,3 +118,32 @@ int board_get_emmc_id(void) {
  	return 0;
  }
  #endif
@@ -389,7 +389,7 @@ index f03e2caa..5d3de82a 100644
  	ext4fs_mount();
  	err = ext4fs_open(CONFIG_SPL_FS_LOAD_ARGS_NAME, &filelen);
 diff --git a/configs/imx95_var_dart_defconfig b/configs/imx95_var_dart_defconfig
-index 78b54bbf..e2b0caa3 100644
+index f1d3e81b..4a9de2bc 100644
 --- a/configs/imx95_var_dart_defconfig
 +++ b/configs/imx95_var_dart_defconfig
 @@ -46,7 +46,7 @@ CONFIG_SYS_CBSIZE=2048
@@ -401,7 +401,7 @@ index 78b54bbf..e2b0caa3 100644
  CONFIG_SPL_BOARD_INIT=y
  CONFIG_SPL_LOAD_IMX_CONTAINER=y
  CONFIG_IMX_CONTAINER_CFG="arch/arm/mach-imx/imx9/scmi/container.cfg"
-@@ -230,3 +230,24 @@ CONFIG_TPM=y
+@@ -231,3 +231,24 @@ CONFIG_TPM=y
  # CONFIG_SPL_SHA384 is not set
  CONFIG_LZO=y
  CONFIG_BZIP2=y

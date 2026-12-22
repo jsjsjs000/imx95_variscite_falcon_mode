@@ -5,8 +5,6 @@ default="\e[0m"
 red="\e[31m"
 yellow="\e[33m"
 
-# mkdir imx-boot-tools/
-
 # Download U-boot
 git clone --depth 1 https://github.com/varigit/uboot-imx.git -b lf_v2026.04_6.18.20-2.0.0_var01
 
@@ -15,20 +13,14 @@ if [ ! -d "uboot-imx/" ]; then
 	exit 1
 fi
 
+# Build U-Boot
 cd uboot-imx/
-# echo -e "\n# falcon mode\n/tools/boot/\n" >> .gitignore
-# git add .
-# git commit -m "Falcon mode v1.0"
-# git status
-
 source ${toolchain_source}
 
 # Cleanup everything
 make mrproper
-
 make imx95_var_dart_defconfig
 
-# Build U-Boot
 which pkg-config
 pkg-config --cflags libssl libcrypto
 env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_PATH /usr/bin/pkg-config --cflags libssl libcrypto
@@ -55,7 +47,7 @@ if [ ! -d "imx-mkimage/" ]; then
 	exit 1
 fi
 
-cp imx-mkimage/iMX95/soc.mak imx-mkimage/scripts/*.sh imx-mkimage/iMX95/
+# cp imx-mkimage/iMX95/soc.mak imx-mkimage/scripts/*.sh imx-mkimage/iMX95/
 # cp imx-mkimage/iMX8M/*.c imx-mkimage/iMX8M/*.sh  imx-mkimage/scripts/*.sh imx-mkimage/iMX95/
 # cp imx-mkimage/iMX95/dtb_check.sh uboot-imx/scripts/
 
@@ -99,12 +91,6 @@ if [ ! -d "imx-atf/" ]; then
 	exit 1
 fi
 
-# cd imx-atf/
-# git add .
-# git commit -m "Falcon mode v1.0"
-# git status
-# cd ..
-
 # Build ATF
 cd imx-atf/
 source ${toolchain_source}
@@ -146,7 +132,7 @@ make board=mx95-var-dart DEBUG=0 DDR_CONFIG=lpddr5_8gb_6400mbps_train_timing r=B
 cp build/mx95-var-dart/tcm/oei-m33-tcm.bin ../imx-mkimage/iMX95/
 cd ..
 
-# Download and build SM
+# Download and build System Manager
 git clone --depth 1 https://github.com/varigit/imx-sm -b lf-6.18.20-2.0.0_var01
 
 if [ ! -d "imx-sm/" ]; then

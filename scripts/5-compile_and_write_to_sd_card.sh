@@ -1,6 +1,8 @@
 #!/bin/bash
 
-# sd_card=/dev/sdc
+toolchain_source=/opt/fsl-imx-xwayland/6.18-wrynose/environment-setup-armv8-2a-poky-linux
+device_tree=imx95-var-dart-sonata-m7-falcon-sdcard.dtb
+
 kernel_yocto=$1
 normal_falcon=$2
 sd_card=$3
@@ -12,20 +14,73 @@ sd_card_root="${sd_card_root%%/}"
 default="\e[0m"
 red="\e[31m"
 yellow="\e[33m"
+green="\e[32m"
 
 function help_and_exit
 {
 	echo "usage:"
-	echo "./scripts/5-compile_and_write_to_sd_card.sh [kernel|yocto] [normal|falcon] sd_card_device"
+	echo "./scripts/5-compile_and_write_to_sd_card.sh [kernel|yocto] [normal|falcon] sd_card_device sd_rootfs"
 	echo "  sd_card_device - /dev/mmcblk0 or /dev/sdx"
+	echo "  sd_rootfs      - /media/\$USER/root"
 	echo "  type           - 'lsblk -e7' to list SD card devices"
 	exit
 }
 
+if [ "$#" -ne 4 ]; then help_and_exit; fi
+
+if [ ! -f "${toolchain_source}" ]; then
+	echo -e "${red}Error: BSP toolchain not exists:\n${toolchain_source}\nSet toolchain_source variable.${default}"
+	exit 1
+fi
+
+if [ ! -d "imx-atf/" ]; then
+	echo -e "${red}Error: Folder 'imx-atf/' not found.${default}"
+	exit 1
+fi
+if [ ! -d "imx-mkimage/" ]; then
+	echo -e "${red}Error: Folder 'imx-mkimage/' not found.${default}"
+	exit 1
+fi
+if [ ! -d "uboot-imx/" ]; then
+	echo -e "${red}Error: Folder 'uboot-imx/' not found.${default}"
+	exit 1
+fi
+
+if [[ "${kernel_yocto}" == "kernel" && ! -d "${kernel_dir}/" ]]; then
+	echo -e "${red}Error: Folder '${kernel_dir}/' not found.${default}"
+	exit 1
+fi
+if [[ "${kernel_yocto}" == "yocto" && ! -f ${yocto_kernel} ]]; then
+	echo -e "${red}Error: File '${yocto_kernel}' not exists.${default}"
+	exit 1
+fi
+
+if [ -z "${USER}" ]; then
+	echo -e "${red}Error: Variable 'USER' not defined in script.${default}"
+	exit 1
+fi
+
+if grep "${sdcard}" /etc/mtab > /dev/null 2>&1; then
+	echo -n ""
+else
+	lsblk -e7
+	echo -e "\n${red}Error: SD card '${sdcard}' not found in devices.${default}"
+	exit 1
+fi
+
+clear
+echo -e "${yellow}USER = $USER"
+echo -e "sdcard = $sdcard"
+echo -e "toolchain source = ${toolchain_source}"
+echo -e "${default}"
+lsblk -e7
+echo
+
+sleep 2
+
+# U-boot
 cd ~/imx95-var-dart-bootloader/uboot-imx
-
-source /opt/fsl-imx-xwayland/6.18-wrynose/environment-setup-armv8-2a-poky-linux
-
+source ${toolchain_source}
 make imx95_var_dart_defconfig
 make olddefconfig
 
@@ -52,11 +107,13 @@ env \
 }
 
 
+echo
 ls -lh spl/u-boot-spl.bin u-boot.bin
+echo
 
-
+# imx-atf
 cd ~/imx95-var-dart-bootloader/imx-atf
-source /opt/fsl-imx-xwayland/6.18-wrynose/environment-setup-armv8-2a-poky-linux
+source ${toolchain_source}
 unset CFLAGS
 unset LDFLAGS
 unset AS
@@ -70,26 +127,9 @@ cd ~/imx95-var-dart-bootloader/imx-mkimage
 cp -v ../uboot-imx/u-boot.bin iMX95/
 cp -v ../uboot-imx/spl/u-boot-spl.bin iMX95/
 cp -v ~/imx95-var-dart-linux/arch/arm64/boot/Image iMX95/Image
-cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/imx95-var-dart-sonata-m7-falcon-sdcard.dtb \
-    iMX95/imx95-var-dart-sonata-m7-falcon-sdcard-kernel-fixed.dtb
+cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree} \
+    iMX95/${device_tree}
 
-make SOC=iMX95 \
-     REV=B0 \
-     OEI=YES \
-     LPDDR_TYPE=lpddr5 \
-     LPDDR_FUNC=train \
-     KERNEL_DTB_FIXED=imx95-var-dart-sonata-m7-falcon-sdcard-kernel-fixed.dtb \
-     u-boot-atf-container.img \
-     kernel-atf-dtb-container.img \
-     flash_a55_no_uboot || {
-	echo -e "${red}Error: Compile mk-image.${default}"
-	exit 1
-}
-
-  
-ls -lh iMX95/flash.bin \
-       iMX95/u-boot-atf-container.img \
-       iMX95/kernel-atf-dtb-container.img
 
 # Copy M7 program
 cp ~/imx95_m7_variscite_freertos_hello/armgcc/debug/freertos_hello.bin \
@@ -108,10 +148,9 @@ make -j"$(nproc)" config=other/dart-mx95-m7deb img || {
 	exit 1
 }
 
-
 cp build/other/dart-mx95-m7deb/m33_image.bin ../imx-mkimage/iMX95/m33_image.bin
 
-
+# imx-mkimage
 cd ~/imx95-var-dart-bootloader/imx-mkimage
 
 make SOC=iMX95 \
@@ -120,16 +159,13 @@ make SOC=iMX95 \
     LPDDR_TYPE=lpddr5 \
     LPDDR_FUNC=train \
     M7_IMG=m7_image.bin \
-    KERNEL_DTB_FIXED=imx95-var-dart-sonata-m7-falcon-sdcard-kernel-fixed.dtb \
+    KERNEL_DTB_FIXED=${device_tree} \
     u-boot-atf-container.img \
     kernel-atf-dtb-container.img \
     flash_all_no_uboot || {
 	echo -e "${red}Error: Compile mk-image.${default}"
 	exit 1
 }
-
-
-cd ~/imx95-var-dart-bootloader/imx-mkimage
 
 ls -lh \
     iMX95/flash.bin \
@@ -139,7 +175,7 @@ ls -lh \
     iMX95/m33_image.bin \
     iMX95/bl31.bin
 
-# test
+# tests
 # ./mkimage_imx8 -soc IMX9 -cntr_version 2 -parse iMX95/flash.bin
 # ./mkimage_imx8 -soc IMX9 -cntr_version 2 -parse iMX95/u-boot-atf-container.img
 # ./mkimage_imx8 -soc IMX9 -cntr_version 2 -parse iMX95/kernel-atf-dtb-container.img
@@ -164,4 +200,4 @@ umount ${sd_card}p1
 
 sudo dd if=iMX95/flash.bin of=${sd_card} bs=1K seek=32 conv=fsync status=progress
 
-echo "ok"
+echo -e "${green}ok - SD card unmounted${default}"

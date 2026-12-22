@@ -29,6 +29,8 @@ if [ -z "imx-mkimage/iMX95/imx-boot" ]; then
 	exit 1
 fi
 
-sudo dd if=imx-mkimage/iMX95/imx-boot of=${sd_card} bs=1k seek=32 conv=fsync; sync
+sudo dd if=imx-mkimage/iMX95/imx-boot of=${sd_card} bs=1k seek=32 conv=fsync
+sync
 
-umount /media/$USER/boot; umount /media/$USER/root
+umount /media/$USER/boot 2>/dev/null
+umount /media/$USER/root
