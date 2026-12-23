@@ -155,7 +155,6 @@ cd ..
 # Copy U-Boot binaries
 # cp uboot-imx/tools/mkimage imx-mkimage/iMX95/mkimage_uboot
 cp uboot-imx/u-boot.bin uboot-imx/spl/u-boot-spl.bin imx-mkimage/iMX95/
-cp imx-mkimage/iMX95/flash.bin imx-mkimage/iMX95/flash-normal.bin
 # cp uboot-imx/u-boot-nodtb.bin uboot-imx/spl/u-boot-spl.bin uboot-imx/arch/arm/dts/imx95-var-dart-sonataboard.dtb imx-mkimage/iMX95/
 
 # Build boot image
@@ -168,6 +167,7 @@ env -u CFLAGS -u CPPFLAGS -u LDFLAGS PATH="/usr/bin:/bin:$PATH" \
 	exit 1
 }
 
+cp iMX95/flash.bin iMX95/flash-normal.bin
 mv iMX95/flash.bin iMX95/imx-boot
 
 echo -e "\n"

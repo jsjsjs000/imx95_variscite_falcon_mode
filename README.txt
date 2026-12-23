@@ -217,13 +217,8 @@ rm -f mkimage_imx8
 # 10 s Weston desktop
 # 13 s after init
 
+# -----------------------------------------------------------------------------
 
-
-
-
-# code imx95-var-dart-linux/arch/arm64/boot/dts/freescale/Makefile
-# dtb-$(CONFIG_ARCH_MXC) += imx95-var-dart-sonata-m7-falcon-emmc.dtb
-# dtb-$(CONFIG_ARCH_MXC) += imx95-var-dart-sonata-m7-falcon-sdcard.dtb
-
-# ${falcon_dir}/scripts/4-compile_and_write_to_sd_card.sh kernel normal ${sd_card}
-${falcon_dir}/scripts/tmp2.sh
+# Create patch
+# cd ~/imx95-var-dart-bootloader/uboot-imx
+# git diff HEAD > 0001-falcon-mode-variscite-imx95-u-boot.patch

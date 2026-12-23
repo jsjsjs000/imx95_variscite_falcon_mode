@@ -80,7 +80,7 @@ echo
 
 sleep 2
 
-# U-boot
+echo "-------------------- U-boot --------------------"
 cd ~/imx95-var-dart-bootloader/uboot-imx
 source ${toolchain_source}
 make imx95_var_dart_defconfig
@@ -108,12 +108,11 @@ env \
 	exit 1
 }
 
-
 echo
 ls -lh spl/u-boot-spl.bin u-boot.bin
 echo
 
-# imx-atf
+echo "-------------------- ATF --------------------"
 cd ~/imx95-var-dart-bootloader/imx-atf
 source ${toolchain_source}
 unset CFLAGS
@@ -148,7 +147,7 @@ make -j"$(nproc)" config=other/dart-mx95-m7deb img || {
 
 cp build/other/dart-mx95-m7deb/m33_image.bin ../imx-mkimage/iMX95/m33_image.bin
 
-# imx-mkimage
+echo "-------------------- mkimage --------------------"
 cd ~/imx95-var-dart-bootloader/imx-mkimage
 
 make SOC=iMX95 \
@@ -164,19 +163,21 @@ make SOC=iMX95 \
 	exit 1
 }
 
+echo "-------------------- Output files --------------------"
 ls -lh \
+    iMX95/bl31.bin \
     iMX95/flash.bin \
-    iMX95/u-boot-atf-container.img \
     iMX95/kernel-atf-dtb-container.img \
-    iMX95/m7_image.bin \
     iMX95/m33_image.bin \
-    iMX95/bl31.bin
+    iMX95/m7_image.bin \
+    iMX95/u-boot-atf-container.img
 
 # tests
 # ./mkimage_imx8 -soc IMX9 -cntr_version 2 -parse iMX95/flash.bin
 # ./mkimage_imx8 -soc IMX9 -cntr_version 2 -parse iMX95/u-boot-atf-container.img
 # ./mkimage_imx8 -soc IMX9 -cntr_version 2 -parse iMX95/kernel-atf-dtb-container.img
 
+echo "-------------------- Copy to SD card --------------------"
 # test SD card
 if [ ! -b "$sd_card" ]; then
 	echo -e "${red}ERROR: $sd_card is not a block device!${default}"
@@ -198,9 +199,12 @@ sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_sd
 sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_emmc} ${sd_card_root}/boot/
 sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_sdcard} ${sd_card_root}/boot/${device_tree}
 
+echo "-------------------- Unmount SD card --------------------"
 sync
-umount ${sd_card}p1
+umount ${sd_card}1  2>/dev/null  # for /dev/mmcblkXp1
+umount ${sd_card}p1 2>/dev/null  # for /dev/sdX1
 
 sudo dd if=iMX95/flash.bin of=${sd_card} bs=1K seek=32 conv=fsync status=progress
+sync
 
 echo -e "${green}ok - SD card unmounted${default}"
