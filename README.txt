@@ -1,5 +1,6 @@
 # Compile Variscite bootloader (Kernel 6.18.20) with falcon mode (fast boot without U-boot)
 # Use Ubuntu 22.04
+# AN14641 - Fast and Secure Boot using Falcon Mode on i.MX 8M and i.MX 9
 
 # 1. Install packages in Ubuntu
 sudo apt install -y flex bison pkg-config libncurses-dev libyaml-dev libssl-dev colormake
