@@ -1,9 +1,11 @@
 #!/bin/bash
 
 toolchain_source=/opt/fsl-imx-xwayland/6.18-wrynose/environment-setup-armv8-2a-poky-linux
+kernel_path=~/imx95-var-dart-linux
 device_tree=imx95-var-dart-sonata-m7-falcon.dtb
 device_tree_sdcard=imx95-var-dart-sonata-m7-falcon-sdcard.dtb
 device_tree_emmc=imx95-var-dart-sonata-m7-falcon-emmc.dtb
+m7_program=~/imx95_m7_variscite_freertos_hello/armgcc/debug/freertos_hello.bin
 
 kernel_yocto=$1
 normal_falcon=$2
@@ -48,8 +50,8 @@ if [ ! -d "uboot-imx/" ]; then
 	exit 1
 fi
 
-if [[ "${kernel_yocto}" == "kernel" && ! -d "${kernel_dir}/" ]]; then
-	echo -e "${red}Error: Folder '${kernel_dir}/' not found.${default}"
+if [[ "${kernel_yocto}" == "kernel" && ! -d "${kernel_path}/" ]]; then
+	echo -e "${red}Error: Folder '${kernel_path}/' not found.${default}"
 	exit 1
 fi
 if [[ "${kernel_yocto}" == "yocto" && ! -f ${yocto_kernel} ]]; then
@@ -81,7 +83,7 @@ echo
 sleep 2
 
 echo "-------------------- U-boot --------------------"
-cd ~/imx95-var-dart-bootloader/uboot-imx
+cd uboot-imx/
 source ${toolchain_source}
 make imx95_var_dart_defconfig
 make olddefconfig
@@ -113,7 +115,7 @@ ls -lh spl/u-boot-spl.bin u-boot.bin
 echo
 
 echo "-------------------- ATF --------------------"
-cd ~/imx95-var-dart-bootloader/imx-atf
+cd ../imx-atf/
 source ${toolchain_source}
 unset CFLAGS
 unset LDFLAGS
@@ -123,17 +125,16 @@ make PLAT=imx95 bl31
 
 cp -v build/imx95/release/bl31.bin ../imx-mkimage/iMX95/bl31.bin
 
-cd ~/imx95-var-dart-bootloader/imx-mkimage
+cd ../imx-mkimage/
 cp -v ../uboot-imx/u-boot.bin iMX95/
 cp -v ../uboot-imx/spl/u-boot-spl.bin iMX95/
-cp -v ~/imx95-var-dart-linux/arch/arm64/boot/Image iMX95/Image
+cp -v ${kernel_path}/arch/arm64/boot/Image iMX95/Image
 
 # Copy M7 program
-cp ~/imx95_m7_variscite_freertos_hello/armgcc/debug/freertos_hello.bin \
-    ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/m7_image.bin
+cp ${m7_program} ../imx-mkimage/iMX95/m7_image.bin
 
 # System Manager on M33
-cd ~/imx95-var-dart-bootloader/imx-sm
+cd ../imx-sm/
 export SM_CROSS_COMPILE=/opt/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-
 make -j"$(nproc)" config=other/dart-mx95-m7deb cfg || {
 	echo -e "${red}Error: Compile SM cfg.${default}"
@@ -148,7 +149,7 @@ make -j"$(nproc)" config=other/dart-mx95-m7deb img || {
 cp build/other/dart-mx95-m7deb/m33_image.bin ../imx-mkimage/iMX95/m33_image.bin
 
 echo "-------------------- mkimage --------------------"
-cd ~/imx95-var-dart-bootloader/imx-mkimage
+cd ../imx-mkimage/
 
 make SOC=iMX95 \
     REV=B0 \
@@ -190,14 +191,14 @@ if [ -e "${sd_card_root}1" ]; then
 fi
 
 # copy to SD card
-sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/u-boot-atf-container.img ${sd_card_root}/boot/
-sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/kernel-atf-dtb-container.img ${sd_card_root}/boot/
-sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash-normal.bin ${sd_card_root}/boot/flash-normal.bin
-sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash.bin ${sd_card_root}/boot/flash-falcon.bin
+sudo cp -v iMX95/u-boot-atf-container.img ${sd_card_root}/boot/
+sudo cp -v iMX95/kernel-atf-dtb-container.img ${sd_card_root}/boot/
+sudo cp -v iMX95/flash-normal.bin ${sd_card_root}/boot/flash-normal.bin
+sudo cp -v iMX95/flash.bin ${sd_card_root}/boot/flash-falcon.bin
 
-sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_sdcard} ${sd_card_root}/boot/
-sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_emmc} ${sd_card_root}/boot/
-sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_sdcard} ${sd_card_root}/boot/${device_tree}
+sudo cp -v ${kernel_path}/arch/arm64/boot/dts/freescale/${device_tree_sdcard} ${sd_card_root}/boot/
+sudo cp -v ${kernel_path}/arch/arm64/boot/dts/freescale/${device_tree_emmc} ${sd_card_root}/boot/
+sudo cp -v ${kernel_path}/arch/arm64/boot/dts/freescale/${device_tree_sdcard} ${sd_card_root}/boot/${device_tree}
 
 echo "-------------------- Unmount SD card --------------------"
 sync

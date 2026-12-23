@@ -13,7 +13,6 @@ chmod +x ${falcon_dir}/scripts/*.sh
 
 # 3. Download i.MX 95 plus bootloader packages
 bootloader_dir=~/imx95-var-dart-bootloader/
-# bootloader_dir=~/imx95-var-dart-bootloader-falcon/
 
 mkdir ${bootloader_dir}
 cd ${bootloader_dir}
@@ -132,65 +131,51 @@ ${falcon_dir}/scripts/7-unmount_sd_card.sh
 sudo rsync -ah --info=progress2 ~/var-fsl-yocto-imx95/build_xwayland/tmp/work/imx95_var_dart-poky-linux/pco-ml-image/1.0/deploy-pco-ml-image-image-complete/pco-ml-image-imx95-var-dart.rootfs.wic.zst /media/$USER/root/root/
 # or on PC from ~/jarsulk-pco/sd cards images/:
 sudo rsync -ah --info=progress2 ~/'jarsulk-pco/sd cards images/Variscite i.MX95/pco-ml-image/pco-ml-image-imx95-var-dart.rootfs-20261208143109.wic.zst' /media/$USER/root/root/
-
 # 1.8GB
+
 ${falcon_dir}/scripts/7-unmount_sd_card.sh
 # remove SD card and run i.MX devboard
 
 # 8. Copy SD card image to eMMC
-# # on i.MX Linux - boot from SD card:
+# on i.MX Linux - boot from SD card:
 lsblk
 
 umount /dev/mmcblk0p1
 zstdcat pco-ml-image-imx95-var-dart.rootfs-20261208143109.wic.zst | dd of=/dev/mmcblk0 bs=1M conv=fsync; sync
-
-dd if=/boot/flash-falcon.bin of=/dev/mmcblk0 bs=1k seek=32 conv=fsync; sync
-
-##cp /boot/u-boot-atf-container.img ${sd_card_root}/boot/
-##cp /boot/kernel-atf-dtb-container.img ${sd_card_root}/boot/
-
-# 
-# mkdir -p /mnt/sd_boot
-# mount /dev/mmcblk0p1 /mnt/sd_boot/
-# cp /boot/* /mnt/sd_boot/
-# cp /home/root/.falcon/imx95-phyboard-pollux-rdk-falcon-emmc.dtb /mnt/sd_boot/imx95-phyboard-pollux-rdk-falcon.dtb
-# umount /mnt/sd_boot/
-# 
-# # eMMC boot mode DIP switch on Phytec PhyBoard (1234): 0000
-# poweroff
-# # remove SD card from i.MX, power on i.MX
-
 
 # boot from SD card and copy to eMMC
 emmc_disk=/dev/mmcblk0
 emmc=/run/media/root-mmcblk0p1
 boot=${emmc}/boot
 
+# copy bootloader
+dd if=/boot/flash-falcon.bin of=${emmc_disk} bs=1k seek=32 conv=fsync; sync
+
 cd /boot/
 cp u-boot-atf-container.img ${boot}
 cp kernel-atf-dtb-container.img ${boot}
-
-#cp bl31.bin ${boot}
-#cp u-boot.itb ${boot}
-#cp uImage ${boot}
 cp imx95-var-dart-sonata-m7-falcon-emmc.dtb ${boot}
 cp imx95-var-dart-sonata-m7-falcon-sdcard.dtb ${boot}
 cp imx95-var-dart-sonata-m7-falcon-emmc.dtb ${boot}/imx95-var-dart-sonata-m7-falcon.dtb
 
+# eMMC boot mode DIP switch SW8 on Devboard: EXT -> INT
+poweroff
+# remove SD card from i.MX, power on i.MX
+
+# 9. Resize rootfs on eMMC
+# on i.MX Linux - boot from eMMC:
+parted /dev/mmcblk0 print  # eMMC
+parted /dev/mmcblk0 resizepart 1 100%
+parted /dev/mmcblk0 print  # check again
+resize2fs /dev/mmcblk0p1
+reboot
+
+df -h
+
+# -----------------------------------------------------------------------------
+
 # backup bootloader
-dd if=${emmc_disk} of=imx-boot-sd_emmc_backup.bin bs=1K count=2048 skip=32 conv=fsync
-
-# copy bootloader
-dd if=imx-boot-sd.bin of=${emmc_disk} bs=1k seek=32 conv=fsync; sync
-
-# # 9. Resize rootfs on eMMC
-# # on i.MX Linux - boot from eMMC:
-# parted /dev/mmcblk0 print  # eMMC
-# parted /dev/mmcblk0 resizepart 2 100%
-# parted /dev/mmcblk0 print  # check again
-# resize2fs /dev/mmcblk0p2
-# reboot
-# df -h
+dd if=${emmc_disk} of=flash_backup.bin bs=1K count=2048 skip=32 conv=fsync
 
 # -----------------------------------------------------------------------------
 
@@ -200,22 +185,11 @@ sudo apt install build-essential zlib1g-dev
 cd ~/imx95-var-dart-bootloader/imx-boot-tools/imx-mkimage/iMX95
 rm -f mkimage_imx8
 
+# -----------------------------------------------------------------------------
+
 # Compare boot time
-# SD card normal (devboard device tree):
-# 25 s Weston desktop
-# 23 s after init
-
-# SD card falcon (devboard device tree):
-# 10 s Weston desktop
-# 13 s after init
-
-# eMMC normal (SKO device tree):
-# 16,5 s Weston desktop
-# 19,4 s after init
-
 # eMMC falcon (devboard device tree):
-# 10 s Weston desktop
-# 13 s after init
+# 13.7 s after init
 
 # -----------------------------------------------------------------------------
 

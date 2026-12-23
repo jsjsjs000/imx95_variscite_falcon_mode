@@ -5,6 +5,7 @@ default="\e[0m"
 red="\e[31m"
 yellow="\e[33m"
 
+echo "-------------------- U-Boot --------------------"
 # Download U-boot
 git clone --depth 1 https://github.com/varigit/uboot-imx.git -b lf_v2026.04_6.18.20-2.0.0_var01
 
@@ -33,12 +34,14 @@ env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_PATH -u PKG_CONFIG_LIBDIR PATH="/usr
 
 cd ..
 
+echo "-------------------- ARM GNU toolchain --------------------"
 # Download arm-gnu-toolchain
 if [ ! -d "/opt/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi" ]; then
 	wget https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi.tar.xz
 	sudo tar -xf arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi.tar.xz -C /opt
 fi
 
+echo "-------------------- mkimage --------------------"
 # Download imx_mkimage
 git clone --depth 1 https://github.com/varigit/imx-mkimage -b lf-6.18.20_2.0.0_var01
 
@@ -47,10 +50,11 @@ if [ ! -d "imx-mkimage/" ]; then
 	exit 1
 fi
 
-# cp imx-mkimage/iMX95/soc.mak imx-mkimage/scripts/*.sh imx-mkimage/iMX95/
-# cp imx-mkimage/iMX8M/*.c imx-mkimage/iMX8M/*.sh  imx-mkimage/scripts/*.sh imx-mkimage/iMX95/
-# cp imx-mkimage/iMX95/dtb_check.sh uboot-imx/scripts/
+# cp -v imx-mkimage/iMX95/soc.mak imx-mkimage/scripts/*.sh imx-mkimage/iMX95/
+# cp -v imx-mkimage/iMX8M/*.c imx-mkimage/iMX8M/*.sh  imx-mkimage/scripts/*.sh imx-mkimage/iMX95/
+# cp -v imx-mkimage/iMX95/dtb_check.sh uboot-imx/scripts/
 
+echo "-------------------- DDR firmware --------------------"
 # Download DDR firmware
 wget https://www.nxp.com/lgfiles/NMG/MAD/YOCTO/firmware-imx-8.32-1991416.bin
 
@@ -68,8 +72,9 @@ if [ ! -d "firmware-imx-8.32-1991416/" ]; then
 	exit 1
 fi
 
-cp firmware-imx-8.32-1991416/firmware/ddr/synopsys/* imx-mkimage/iMX95/
+cp -v firmware-imx-8.32-1991416/firmware/ddr/synopsys/* imx-mkimage/iMX95/
 
+echo "-------------------- ELE --------------------"
 # Download ELE
 wget https://www.nxp.com/lgfiles/NMG/MAD/YOCTO/firmware-ele-imx-2.0.4-93492e0.bin
 chmod +x firmware-ele-imx-2.0.4-93492e0.bin
@@ -81,8 +86,9 @@ if [ ! -d "firmware-ele-imx-2.0.4-93492e0/" ]; then
 	exit 1
 fi
 
-cp firmware-ele-imx-2.0.4-93492e0/mx95b0-ahab-container.img imx-mkimage/iMX95/
+cp -v firmware-ele-imx-2.0.4-93492e0/mx95b0-ahab-container.img imx-mkimage/iMX95/
 
+echo "-------------------- ATF --------------------"
 # Download ATF
 git clone --depth 1 https://github.com/varigit/imx-atf -b lf_v2.12_6.18.2-1.0.0_var01 
 
@@ -102,9 +108,10 @@ make PLAT=imx95 bl31 || {
 	echo -e "${red}Error: Compile imx-atf.${default}"
 	exit 1
 }
-cp build/imx95/release/bl31.bin ../imx-mkimage/iMX95/
+cp -v build/imx95/release/bl31.bin ../imx-mkimage/iMX95/
 cd ..
 
+echo "-------------------- OEI DDR --------------------"
 # Download and build OEI DDR Image and OEI TCM Image
 git clone --depth 1 https://github.com/varigit/imx-oei -b lf-6.18.20-2.0.0_var01
 
@@ -127,11 +134,12 @@ make really-clean
 # 	8GB RAM, 32GB eMMC
 
 make board=mx95-var-dart DEBUG=1 DDR_CONFIG=lpddr5_8gb_6400mbps_train_timing r=B0 oei=ddr
-cp build/mx95-var-dart/ddr/oei-m33-ddr.bin ../imx-mkimage/iMX95/
+cp -v build/mx95-var-dart/ddr/oei-m33-ddr.bin ../imx-mkimage/iMX95/
 make board=mx95-var-dart DEBUG=0 DDR_CONFIG=lpddr5_8gb_6400mbps_train_timing r=B0 oei=tcm
-cp build/mx95-var-dart/tcm/oei-m33-tcm.bin ../imx-mkimage/iMX95/
+cp -v build/mx95-var-dart/tcm/oei-m33-tcm.bin ../imx-mkimage/iMX95/
 cd ..
 
+echo "-------------------- System Manager --------------------"
 # Download and build System Manager
 git clone --depth 1 https://github.com/varigit/imx-sm -b lf-6.18.20-2.0.0_var01
 
@@ -148,15 +156,17 @@ extra='M=0 INC_LIBC=1'  # disable MONITOR_MODE (interractive mode - execute comm
 config='other/dart-mx95-m7deb'  # enable M7 with System Manager debug
 make -j $(nproc --all) config=$config $extra cfg
 make -j $(nproc --all) config=$config $extra img
-# cp build/dart-mx95/m33_image.bin ../imx-mkimage/iMX95/
-cp build/other/dart-mx95-m7deb/m33_image.bin ../imx-mkimage/iMX95/
+# cp -v build/dart-mx95/m33_image.bin ../imx-mkimage/iMX95/
+cp -v build/other/dart-mx95-m7deb/m33_image.bin ../imx-mkimage/iMX95/
 cd ..
 
+echo "-------------------- U-Boot binaries --------------------"
 # Copy U-Boot binaries
-# cp uboot-imx/tools/mkimage imx-mkimage/iMX95/mkimage_uboot
-cp uboot-imx/u-boot.bin uboot-imx/spl/u-boot-spl.bin imx-mkimage/iMX95/
-# cp uboot-imx/u-boot-nodtb.bin uboot-imx/spl/u-boot-spl.bin uboot-imx/arch/arm/dts/imx95-var-dart-sonataboard.dtb imx-mkimage/iMX95/
+# cp -v uboot-imx/tools/mkimage imx-mkimage/iMX95/mkimage_uboot
+cp -v uboot-imx/u-boot.bin uboot-imx/spl/u-boot-spl.bin imx-mkimage/iMX95/
+# cp -v uboot-imx/u-boot-nodtb.bin uboot-imx/spl/u-boot-spl.bin uboot-imx/arch/arm/dts/imx95-var-dart-sonataboard.dtb imx-mkimage/iMX95/
 
+echo "-------------------- Boot image --------------------"
 # Build boot image
 cd imx-mkimage/
 make clean
@@ -167,15 +177,14 @@ env -u CFLAGS -u CPPFLAGS -u LDFLAGS PATH="/usr/bin:/bin:$PATH" \
 	exit 1
 }
 
-cp iMX95/flash.bin iMX95/flash-normal.bin
-mv iMX95/flash.bin iMX95/imx-boot
+mv iMX95/flash.bin iMX95/flash-normal.bin
 
-echo -e "\n"
-ls -al iMX95/imx-boot
+echo "-------------------- Output files --------------------"
+ls -al iMX95/flash-normal.bin
 #> 2255872 B
 
-if [ ! -f "iMX95/imx-boot" ]; then
-	echo -e "${red}Error: File 'iMX95/imx-boot' not found.${default}"
+if [ ! -f "iMX95/flash-normal.bin" ]; then
+	echo -e "${red}Error: File 'iMX95/flash-normal.bin' not found.${default}"
 	exit 1
 fi
 

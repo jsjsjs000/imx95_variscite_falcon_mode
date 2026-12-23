@@ -24,12 +24,12 @@ if [ ! -b "$sd_card" ]; then
 	exit 1
 fi
 
-if [ -z "imx-mkimage/iMX95/imx-boot" ]; then
-	echo -e "${red}Bootloader file imx-mkimage/iMX95/imx-boot not exists.${default}"
+if [ -z "imx-mkimage/iMX95/flash-normal.bin" ]; then
+	echo -e "${red}Bootloader file imx-mkimage/iMX95/flash-normal.bin not exists.${default}"
 	exit 1
 fi
 
-sudo dd if=imx-mkimage/iMX95/imx-boot of=${sd_card} bs=1k seek=32 conv=fsync
+sudo dd if=imx-mkimage/iMX95/flash-normal.bin of=${sd_card} bs=1k seek=32 conv=fsync
 sync
 
 umount /media/$USER/boot 2>/dev/null
