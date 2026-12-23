@@ -1,7 +1,8 @@
 #!/bin/bash
 
 toolchain_source=/opt/fsl-imx-xwayland/6.18-wrynose/environment-setup-armv8-2a-poky-linux
-device_tree=imx95-var-dart-sonata-m7-falcon-sdcard.dtb
+# device_tree=imx95-var-dart-sonata-m7-falcon-sdcard.dtb
+device_tree=imx95-var-dart-sonata-m7-falcon-emmc.dtb
 
 kernel_yocto=$1
 normal_falcon=$2
@@ -194,6 +195,8 @@ fi
 # copy to SD card
 sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/u-boot-atf-container.img ${sd_card_root}
 sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/kernel-atf-dtb-container.img ${sd_card_root}
+sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash-normal.bin ${sd_card_root}/boot/flash-normal.bin
+sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash.bin ${sd_card_root}/boot/flash-falcon.bin
 
 sync
 umount ${sd_card}p1

@@ -23,10 +23,12 @@ ${falcon_dir}/scripts/1-download_and_build_bootloader.sh
 # list available SD cards
 lsblk -e7
 #> /dev/mmcblk0 or /dev/sda or /dev/sdb or ...
-# sd_card=/dev/mmcblk0  # PCO laptop
-# sd_card=/dev/sda
-# sd_card=/dev/sdb
-# sd_card=/dev/sdc      # jarsulk home PC
+# '
+  sd_card=/dev/mmcblk0  # PCO laptop
+  sd_card=/dev/sda
+  sd_card=/dev/sdb
+  sd_card=/dev/sdc      # jarsulk home PC
+'
 
 # copy flash.bin to SD card
 ${falcon_dir}/scripts/2-write_bootloader_to_sd_card.sh ${sd_card}
@@ -94,16 +96,16 @@ ${falcon_dir}/scripts/7-unmount_sd_card.sh
 # # Compile normal U-boot with SPL command and write to SD card
 # # Set variables: toolchain_source, toolchain_sysroot, yocto_dir, yocto_source, yocto_kernel_dir
 # # in script '/scripts/5-compile_and_write_to_sd_card.sh'
-# ./scripts/4-compile_and_write_to_sd_card.sh yocto normal ${sd_card}
+# ${falcon_dir}/scripts/4-compile_and_write_to_sd_card.sh yocto normal ${sd_card}
 # 
-# ./scripts/6-unmount_sd_card.sh
+# ${falcon_dir}/scripts/6-unmount_sd_card.sh
 # # remove SD card and run i.MX devboard
 # 
 # # Apply falcon patches, compile bootloader and write to SD card
-# ./scripts/6-apply_falcon_patches.sh
-# ./scripts/5-compile_and_write_to_sd_card.sh yocto falcon ${sd_card}
+# ${falcon_dir}/scripts/6-apply_falcon_patches.sh
+# ${falcon_dir}/scripts/5-compile_and_write_to_sd_card.sh yocto falcon ${sd_card}
 # 
-# ./scripts/7-unmount_sd_card.sh
+# ${falcon_dir}/scripts/7-unmount_sd_card.sh
 # # remove SD card and run i.MX devboard
 # 
 # # 5. Read system boot time
@@ -124,23 +126,32 @@ ${falcon_dir}/scripts/7-unmount_sd_card.sh
 # resize2fs /dev/mmcblk1p2
 # reboot
 # df -h
-# 
-# # 7. Copy SD card image from Yocto to SD card
-# # on PC:
-# sudo cp ~/phyLinux/build/deploy/images/phyboard-pollux-imx95-3/phytec-qt6demo-image-phyboard-pollux-imx95-3.wic /media/$USER/root/root/
-# # 2.8GB
-# ./scripts/7-unmount_sd_card.sh
-# # remove SD card and run i.MX devboard
-# 
-8. Copy SD card image to eMMC
+
+# 7. Copy SD card image from Yocto to SD card
+# on PC from Yocto:
+sudo rsync -ah --info=progress2 ~/var-fsl-yocto-imx95/build_xwayland/tmp/work/imx95_var_dart-poky-linux/pco-ml-image/1.0/deploy-pco-ml-image-image-complete/pco-ml-image-imx95-var-dart.rootfs.wic.zst /media/$USER/root/root/
+# or on PC from ~/jarsulk-pco/sd cards images/:
+sudo rsync -ah --info=progress2 ~/'jarsulk-pco/sd cards images/Variscite i.MX95/pco-ml-image/pco-ml-image-imx95-var-dart.rootfs-20261208143109.wic.zst' /media/$USER/root/root/
+
+# 1.8GB
+${falcon_dir}/scripts/7-unmount_sd_card.sh
+# remove SD card and run i.MX devboard
+
+# 8. Copy SD card image to eMMC
 # # on i.MX Linux - boot from SD card:
-# fdisk -l
-# dd if=/root/phytec-qt6demo-image-phyboard-pollux-imx95-3.wic of=/dev/mmcblk2
-# 
-# dd if=/home/root/.falcon/flash_falcon.bin of=/dev/mmcblk2 bs=1k seek=32 conv=fsync
+lsblk
+
+umount /dev/mmcblk0p1
+zstdcat pco-ml-image-imx95-var-dart.rootfs-20261208143109.wic.zst | dd of=/dev/mmcblk0 bs=1M conv=fsync; sync
+
+dd if=/boot/flash_falcon.bin of=/dev/mmcblk0 bs=1k seek=32 conv=fsync
+
+cp /boot/u-boot-atf-container.img ${sd_card_root}/boot/
+cp /boot/kernel-atf-dtb-container.img ${sd_card_root}/boot/
+
 # 
 # mkdir -p /mnt/sd_boot
-# mount /dev/mmcblk2p1 /mnt/sd_boot/
+# mount /dev/mmcblk0p1 /mnt/sd_boot/
 # cp /boot/* /mnt/sd_boot/
 # cp /home/root/.falcon/imx95-phyboard-pollux-rdk-falcon-emmc.dtb /mnt/sd_boot/imx95-phyboard-pollux-rdk-falcon.dtb
 # umount /mnt/sd_boot/
@@ -151,8 +162,8 @@ ${falcon_dir}/scripts/7-unmount_sd_card.sh
 
 
 # boot from SD card and copy to eMMC
-emmc_disk=/dev/mmcblk2
-emmc=/run/media/root-mmcblk2p1
+emmc_disk=/dev/mmcblk0
+emmc=/run/media/root-mmcblk0p1
 boot=${emmc}/boot
 
 cd /boot/
@@ -171,10 +182,10 @@ dd if=imx-boot-sd.bin of=${emmc_disk} bs=1k seek=32 conv=fsync; sync
 
 # # 9. Resize rootfs on eMMC
 # # on i.MX Linux - boot from eMMC:
-# parted /dev/mmcblk2 print  # eMMC
-# parted /dev/mmcblk2 resizepart 2 100%
-# parted /dev/mmcblk2 print  # check again
-# resize2fs /dev/mmcblk2p2
+# parted /dev/mmcblk0 print  # eMMC
+# parted /dev/mmcblk0 resizepart 2 100%
+# parted /dev/mmcblk0 print  # check again
+# resize2fs /dev/mmcblk0p2
 # reboot
 # df -h
 
@@ -213,3 +224,15 @@ rm -f mkimage_imx8
 
 # ${falcon_dir}/scripts/4-compile_and_write_to_sd_card.sh kernel normal ${sd_card}
 ${falcon_dir}/scripts/tmp2.sh
+
+
+
+
+# -----------------------------------------------------------------------------
+to do:
+- kopiowanie 
+u-boot-atf-container.img
+kernel-atf-dtb-container.img
+do / a nie do /boot/
+
+- device tree jest chyba wbudowane w bootloader bo nie bierze z pliku - potrzebne do różnych dla SD card i eMMC

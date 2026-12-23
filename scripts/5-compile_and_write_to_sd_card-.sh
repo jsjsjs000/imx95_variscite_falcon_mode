@@ -18,18 +18,20 @@ device_tree_sdcard=imx8mp-var-dart-dt8mcustomboard-falcon-sdcard
 device_tree_emmc=imx8mp-var-dart-dt8mcustomboard-falcon-emmc
 device_tree_out=imx8mp-var-dart-dt8mcustomboard-falcon
 
-# device_tree_original=imx8mp-variscite-dart-pco-sko
-# device_tree_sdcard=imx8mp-variscite-dart-pco-sko-falcon-sdcard
-# device_tree_emmc=imx8mp-variscite-dart-pco-sko-falcon-emmc
-# device_tree_out=imx8mp-variscite-dart-pco-sko-falcon
+: '
+device_tree_original=imx8mp-variscite-dart-pco-sko
+device_tree_sdcard=imx8mp-variscite-dart-pco-sko-falcon-sdcard
+device_tree_emmc=imx8mp-variscite-dart-pco-sko-falcon-emmc
+device_tree_out=imx8mp-variscite-dart-pco-sko-falcon
+'
 
-# ----------------------------------------
-# lsblk -e7  # list SD cards
-# sdcard=/dev/mmcblk0  # PCO laptop internal SD card reader
-# sdcard=/dev/sda      # PCO laptop external SD card reader
-# sdcard=/dev/sdc      # jarsulk home PC
+: ' ----------------------------------------
+lsblk -e7  # list SD cards
+sdcard=/dev/mmcblk0  # PCO laptop internal SD card reader
+sdcard=/dev/sda      # PCO laptop external SD card reader
+sdcard=/dev/sdc      # jarsulk home PC
+---------------------------------------- '
 
-# ----------------------------------------
 default="\e[0m"
 red="\e[31m"
 yellow="\e[33m"
