@@ -1,23 +1,17 @@
-From 72bf4d269c274e7ef7f3a4da5b394ef51a2329e1 Mon Sep 17 00:00:00 2001
-From: Elena Popa <elena.popa@nxp.com>
-Date: Thu, 28 May 2026 11:33:52 +0300
-Subject: [PATCH] imx95: add falcon mode support
-
-Upstream-Status: Inappropriate [board-specific Falcon Mode support]
-
-Signed-off-by: Elena Popa <elena.popa@nxp.com>
----
- iMX95/soc.mak | 35 ++++++++++++++++++++++++++++++++++-
- 1 file changed, 34 insertions(+), 1 deletion(-)
-
 diff --git a/iMX95/soc.mak b/iMX95/soc.mak
-index 326746d..ed52d12 100644
+index e1e3151..0c05875 100644
 --- a/iMX95/soc.mak
 +++ b/iMX95/soc.mak
-@@ -338,6 +338,27 @@ u-boot-atf-container-spinand.img: bl31.bin u-boot-hash.bin
+@@ -338,6 +338,31 @@ u-boot-atf-container-spinand.img: bl31.bin u-boot-hash.bin
  			   -out u-boot-atf-container-spinand.img; \
  	fi
  
++ifneq ($(strip $(KERNEL_DTB_FIXED)),)
++	KERNEL_DTB_ARG = --data $(KERNEL_DTB_FIXED) a55 $(KERNEL_DTB_ADDR)
++else
++	KERNEL_DTB_ARG =
++endif
++
 +ifneq ($(LC_REVISION),b0)
 +prepare_kernel_chunks_falcon: Image
 +	cp Image Image-falcon
@@ -27,22 +21,20 @@ index 326746d..ed52d12 100644
 +	KERNEL_CMD="$(shell cat Image-falcon_cmd)"; \
 +	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) -c \
 +		   -ap bl31.bin a55 $(ATF_LOAD_ADDR) \
-+		   $$KERNEL_CMD \
-+		   --data $(KERNEL_DTB_FIXED) a55 $(KERNEL_DTB_ADDR) \
++		   $$KERNEL_CMD $(KERNEL_DTB_ARG) \
 +		   -out kernel-atf-dtb-container.img;
 +else
 +kernel-atf-dtb-container.img: bl31.bin Image $(KERNEL_DTB_FIXED)
 +	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) -c \
 +		   -ap bl31.bin a55 $(ATF_LOAD_ADDR) \
-+		   -ap Image a55 $(UBOOT_LOAD_ADDR) \
-+		   --data $(KERNEL_DTB_FIXED) a55 $(KERNEL_DTB_ADDR) \
++		   -ap Image a55 $(UBOOT_LOAD_ADDR) $(KERNEL_DTB_ARG) \
 +		   -out kernel-atf-dtb-container.img;
 +endif
 +
  fcb.bin: FORCE
  	./$(QSPI_FCB_GEN) $(QSPI_HEADER)
  
-@@ -347,7 +368,7 @@ flash_fw.bin: FORCE
+@@ -347,7 +372,7 @@ flash_fw.bin: FORCE
  
  .PHONY: clean nightly
  clean:
@@ -51,7 +43,7 @@ index 326746d..ed52d12 100644
  	@rm -rf extracted_imgs
  	@echo "imx95 clean done"
  
-@@ -481,6 +502,18 @@ flash_all_ap: $(MKIMG) $(AHAB_IMG) $(MCU_IMG) $(M7_IMG) $(AP_IMG) $(OEI_IMG_M33)
+@@ -482,6 +507,18 @@ flash_all_ap: $(MKIMG) $(AHAB_IMG) $(MCU_IMG) $(M7_IMG) $(AP_IMG) $(OEI_IMG_M33)
  flash_ele: $(MKIMG) ahabfw.bin
  	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) $(MMC_FAST_HASH) -c -ele ahabfw.bin -out flash.bin
  
@@ -70,6 +62,3 @@ index 326746d..ed52d12 100644
  ifneq ($(LC_REVISION),b0)
  prepare_kernel_chunks: Image
  	./$(SPLIT_KERNEL) Image $(KERNEL_ADDR) 0x700000
--- 
-2.34.1
-

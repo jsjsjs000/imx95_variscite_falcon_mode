@@ -144,10 +144,10 @@ lsblk
 umount /dev/mmcblk0p1
 zstdcat pco-ml-image-imx95-var-dart.rootfs-20261208143109.wic.zst | dd of=/dev/mmcblk0 bs=1M conv=fsync; sync
 
-dd if=/boot/flash_falcon.bin of=/dev/mmcblk0 bs=1k seek=32 conv=fsync
+dd if=/boot/flash-falcon.bin of=/dev/mmcblk0 bs=1k seek=32 conv=fsync; sync
 
-cp /boot/u-boot-atf-container.img ${sd_card_root}/boot/
-cp /boot/kernel-atf-dtb-container.img ${sd_card_root}/boot/
+##cp /boot/u-boot-atf-container.img ${sd_card_root}/boot/
+##cp /boot/kernel-atf-dtb-container.img ${sd_card_root}/boot/
 
 # 
 # mkdir -p /mnt/sd_boot
@@ -167,9 +167,12 @@ emmc=/run/media/root-mmcblk0p1
 boot=${emmc}/boot
 
 cd /boot/
-cp bl31.bin ${boot}
-cp u-boot.itb ${boot}
-cp uImage ${boot}
+cp u-boot-atf-container.img ${boot}
+cp kernel-atf-dtb-container.img ${boot}
+
+#cp bl31.bin ${boot}
+#cp u-boot.itb ${boot}
+#cp uImage ${boot}
 cp imx95-var-dart-sonata-m7-falcon-emmc.dtb ${boot}
 cp imx95-var-dart-sonata-m7-falcon-sdcard.dtb ${boot}
 cp imx95-var-dart-sonata-m7-falcon-emmc.dtb ${boot}/imx95-var-dart-sonata-m7-falcon.dtb
@@ -224,15 +227,3 @@ rm -f mkimage_imx8
 
 # ${falcon_dir}/scripts/4-compile_and_write_to_sd_card.sh kernel normal ${sd_card}
 ${falcon_dir}/scripts/tmp2.sh
-
-
-
-
-# -----------------------------------------------------------------------------
-to do:
-- kopiowanie 
-u-boot-atf-container.img
-kernel-atf-dtb-container.img
-do / a nie do /boot/
-
-- device tree jest chyba wbudowane w bootloader bo nie bierze z pliku - potrzebne do różnych dla SD card i eMMC

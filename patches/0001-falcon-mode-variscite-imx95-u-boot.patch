@@ -389,7 +389,7 @@ index f03e2caa..5d3de82a 100644
  	ext4fs_mount();
  	err = ext4fs_open(CONFIG_SPL_FS_LOAD_ARGS_NAME, &filelen);
 diff --git a/configs/imx95_var_dart_defconfig b/configs/imx95_var_dart_defconfig
-index f1d3e81b..4a9de2bc 100644
+index f1d3e81b..7dfc5965 100644
 --- a/configs/imx95_var_dart_defconfig
 +++ b/configs/imx95_var_dart_defconfig
 @@ -46,7 +46,7 @@ CONFIG_SYS_CBSIZE=2048
@@ -401,7 +401,7 @@ index f1d3e81b..4a9de2bc 100644
  CONFIG_SPL_BOARD_INIT=y
  CONFIG_SPL_LOAD_IMX_CONTAINER=y
  CONFIG_IMX_CONTAINER_CFG="arch/arm/mach-imx/imx9/scmi/container.cfg"
-@@ -231,3 +231,24 @@ CONFIG_TPM=y
+@@ -231,3 +231,25 @@ CONFIG_TPM=y
  # CONFIG_SPL_SHA384 is not set
  CONFIG_LZO=y
  CONFIG_BZIP2=y
@@ -411,14 +411,15 @@ index f1d3e81b..4a9de2bc 100644
 +CONFIG_SYS_MMCSD_FS_BOOT_PARTITION=1
 +
 +CONFIG_SPL_FS_EXT4=y
-+CONFIG_SPL_FS_LOAD_PAYLOAD_NAME="u-boot-atf-container.img"
-+CONFIG_SPL_FS_LOAD_KERNEL_NAME="kernel-atf-dtb-container.img"
++CONFIG_SPL_FS_LOAD_PAYLOAD_NAME="/boot/u-boot-atf-container.img"
++CONFIG_SPL_FS_LOAD_KERNEL_NAME="/boot/kernel-atf-dtb-container.img"
++CONFIG_SPL_FS_LOAD_ARGS_NAME="/boot/imx95-var-dart-sonata-m7-falcon.dtb"
 +
 +CONFIG_SPL_OS_BOOT=y
 +CONFIG_SPL_OS_BOOT_ARGS=y
 +CONFIG_SPL_PAYLOAD_ARGS_ADDR=0x93000000
 +
-+CONFIG_SPL_FS_SKIP_ARGS=y
++# CONFIG_SPL_FS_SKIP_ARGS is not set
 +
 +# Falcon v2 - disable DM RNG in SPL build
 +# CONFIG_DM_RNG is not set

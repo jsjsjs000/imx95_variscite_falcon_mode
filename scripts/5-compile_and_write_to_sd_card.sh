@@ -1,8 +1,9 @@
 #!/bin/bash
 
 toolchain_source=/opt/fsl-imx-xwayland/6.18-wrynose/environment-setup-armv8-2a-poky-linux
-# device_tree=imx95-var-dart-sonata-m7-falcon-sdcard.dtb
-device_tree=imx95-var-dart-sonata-m7-falcon-emmc.dtb
+device_tree=imx95-var-dart-sonata-m7-falcon.dtb
+device_tree_sdcard=imx95-var-dart-sonata-m7-falcon-sdcard.dtb
+device_tree_emmc=imx95-var-dart-sonata-m7-falcon-emmc.dtb
 
 kernel_yocto=$1
 normal_falcon=$2
@@ -123,14 +124,10 @@ make PLAT=imx95 bl31
 
 cp -v build/imx95/release/bl31.bin ../imx-mkimage/iMX95/bl31.bin
 
-
 cd ~/imx95-var-dart-bootloader/imx-mkimage
 cp -v ../uboot-imx/u-boot.bin iMX95/
 cp -v ../uboot-imx/spl/u-boot-spl.bin iMX95/
 cp -v ~/imx95-var-dart-linux/arch/arm64/boot/Image iMX95/Image
-cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree} \
-    iMX95/${device_tree}
-
 
 # Copy M7 program
 cp ~/imx95_m7_variscite_freertos_hello/armgcc/debug/freertos_hello.bin \
@@ -160,7 +157,6 @@ make SOC=iMX95 \
     LPDDR_TYPE=lpddr5 \
     LPDDR_FUNC=train \
     M7_IMG=m7_image.bin \
-    KERNEL_DTB_FIXED=${device_tree} \
     u-boot-atf-container.img \
     kernel-atf-dtb-container.img \
     flash_all_no_uboot || {
@@ -193,10 +189,14 @@ if [ -e "${sd_card_root}1" ]; then
 fi
 
 # copy to SD card
-sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/u-boot-atf-container.img ${sd_card_root}
-sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/kernel-atf-dtb-container.img ${sd_card_root}
-sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash-normal.bin ${sd_card_root}/boot/flash-normal.bin
-sudo cp ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash.bin ${sd_card_root}/boot/flash-falcon.bin
+sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/u-boot-atf-container.img ${sd_card_root}/boot/
+sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/kernel-atf-dtb-container.img ${sd_card_root}/boot/
+sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash-normal.bin ${sd_card_root}/boot/flash-normal.bin
+sudo cp -v ~/imx95-var-dart-bootloader/imx-mkimage/iMX95/flash.bin ${sd_card_root}/boot/flash-falcon.bin
+
+sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_sdcard} ${sd_card_root}/boot/
+sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_emmc} ${sd_card_root}/boot/
+sudo cp -v ~/imx95-var-dart-linux/arch/arm64/boot/dts/freescale/${device_tree_sdcard} ${sd_card_root}/boot/${device_tree}
 
 sync
 umount ${sd_card}p1
